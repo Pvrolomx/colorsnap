@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColorSnap - Generador de Paletas</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #fff;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            text-align: center;
+        }
+        .palette {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            max-width: 800px;
+            margin-bottom: 30px;
+        }
+        .color-box {
+            width: 140px;
+            height: 160px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .color-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .color-box:active {
+            transform: scale(0.98);
+        }
+        .hex-code {
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            padding: 10px;
+            text-align: center;
+            font-family: monospace;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #4ade80;
+            color: #000;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        .tip {
+            color: #888;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 600px) {
+            .color-box {
+                width: calc(50% - 10px);
+                height: 120px;
+            }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <h1>🎨 ColorSnap</h1>
+    <div class="palette" id="palette"></div>
+    <button class="btn" onclick="generatePalette()">✨ Nueva Paleta</button>
+    <p class="tip">Click en un color para copiar el código HEX</p>
+    <div class="toast" id="toast">¡Copiado!</div>
+
+    <script>
+        function randomColor() {
+            return '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+        }
+
+        function generatePalette() {
+            const palette = document.getElementById('palette');
+            palette.innerHTML = '';
+            
+            for (let i = 0; i < 5; i++) {
+                const color = randomColor();
+                const box = document.createElement('div');
+                box.className = 'color-box';
+                box.style.background = color;
+                box.innerHTML = `<div class="hex-code">${color.toUpperCase()}</div>`;
+                box.onclick = () => copyColor(color);
+                palette.appendChild(box);
+            }
+        }
+
+        function copyColor(color) {
+            navigator.clipboard.writeText(color.toUpperCase()).then(() => {
+                const toast = document.getElementById('toast');
+                toast.textContent = `¡${color.toUpperCase()} copiado!`;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            });
+        }
+
+        // Generar paleta inicial
+        generatePalette();
+    </script>
+</body>
+</html>
