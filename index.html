@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ColorSnap">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23667eea' width='100' height='100' rx='20'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white'>🎨</text></svg>">
     <title>ColorSnap - Generador de Paletas</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -68,6 +74,7 @@
             cursor: pointer;
             transition: transform 0.2s, box-shadow 0.2s;
             font-weight: 600;
+            margin: 5px;
         }
         .btn:hover {
             transform: translateY(-2px);
@@ -75,6 +82,14 @@
         }
         .btn:active {
             transform: translateY(0);
+        }
+        .btn-install {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            font-size: 0.9rem;
+            padding: 12px 25px;
+        }
+        .btn-install:hover {
+            box-shadow: 0 10px 30px rgba(74, 222, 128, 0.4);
         }
         .toast {
             position: fixed;
@@ -98,6 +113,13 @@
             margin-top: 20px;
             font-size: 0.9rem;
         }
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+        .hidden { display: none !important; }
         @media (max-width: 600px) {
             .color-box {
                 width: calc(50% - 10px);
@@ -110,11 +132,46 @@
 <body>
     <h1>🎨 ColorSnap</h1>
     <div class="palette" id="palette"></div>
-    <button class="btn" onclick="generatePalette()">✨ Nueva Paleta</button>
+    <div class="buttons">
+        <button class="btn" onclick="generatePalette()">✨ Nueva Paleta</button>
+        <button class="btn btn-install hidden" id="installBtn" onclick="installApp()">📲 Instalar App</button>
+    </div>
     <p class="tip">Click en un color para copiar el código HEX</p>
     <div class="toast" id="toast">¡Copiado!</div>
 
     <script>
+        let deferredPrompt;
+
+        // PWA Install
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBtn').classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            document.getElementById('installBtn').classList.add('hidden');
+            deferredPrompt = null;
+            showToast('¡App instalada!');
+        });
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        document.getElementById('installBtn').classList.add('hidden');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        // Check if already installed (standalone mode)
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            document.getElementById('installBtn').classList.add('hidden');
+        }
+
         function randomColor() {
             return '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
         }
@@ -136,11 +193,20 @@
 
         function copyColor(color) {
             navigator.clipboard.writeText(color.toUpperCase()).then(() => {
-                const toast = document.getElementById('toast');
-                toast.textContent = `¡${color.toUpperCase()} copiado!`;
-                toast.classList.add('show');
-                setTimeout(() => toast.classList.remove('show'), 2000);
+                showToast(`¡${color.toUpperCase()} copiado!`);
             });
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
         }
 
         // Generar paleta inicial
